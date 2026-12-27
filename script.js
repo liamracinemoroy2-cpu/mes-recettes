@@ -192,12 +192,6 @@ function addIngredient() {
 
         quantity: "",
 
-        type: "Masse",
-
-        unit: "g",
-
-        customUnit: "",
-
         used: false
 
     };
@@ -230,115 +224,15 @@ function renderIngredients() {
         row.className = "ingredient-row";
 
 
-        let unitOptions = "";
-
-
-        if (ingredient.type === "Masse") {
-
-            unitOptions = `
-                <option value="mg" ${ingredient.unit === "mg" ? "selected" : ""}>mg</option>
-                <option value="g" ${ingredient.unit === "g" ? "selected" : ""}>g</option>
-                <option value="kg" ${ingredient.unit === "kg" ? "selected" : ""}>kg</option>
-                <option value="t" ${ingredient.unit === "t" ? "selected" : ""}>t</option>
-            `;
-
-        }
-
-
-        else if (ingredient.type === "Volume") {
-
-            unitOptions = `
-                <option value="ml" ${ingredient.unit === "ml" ? "selected" : ""}>ml</option>
-                <option value="cl" ${ingredient.unit === "cl" ? "selected" : ""}>cl</option>
-                <option value="dl" ${ingredient.unit === "dl" ? "selected" : ""}>dl</option>
-                <option value="l" ${ingredient.unit === "l" ? "selected" : ""}>l</option>
-            `;
-
-        }
-
-
         row.innerHTML = `
-
-            <input
-                type="text"
-                placeholder="Produit"
+            <input type="text" placeholder="Produit" aria-label="Produit"
                 value="${escapeHtml(ingredient.product)}"
-                oninput="updateProduct(${ingredient.id}, this.value)"
-            >
-
-
-            <input
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Quantité"
+                oninput="updateProduct(${ingredient.id}, this.value)">
+            <input type="text" placeholder="Quantité (ex : 200 g)" aria-label="Quantité"
                 value="${escapeHtml(ingredient.quantity)}"
-                oninput="updateQuantity(${ingredient.id}, this.value)"
-            >
-
-
-            <select
-                onchange="updateType(${ingredient.id}, this.value)"
-            >
-
-                <option
-                    value="Masse"
-                    ${ingredient.type === "Masse" ? "selected" : ""}
-                >
-                    MASSE
-                </option>
-
-                <option
-                    value="Volume"
-                    ${ingredient.type === "Volume" ? "selected" : ""}
-                >
-                    VOLUME
-                </option>
-
-                <option
-                    value="Personnaliser"
-                    ${ingredient.type === "Personnaliser" ? "selected" : ""}
-                >
-                    PERSONNALISER
-                </option>
-
-            </select>
-
-
-            ${
-                ingredient.type === "Personnaliser"
-
-                ?
-
-                `
-                    <input
-                        type="text"
-                        placeholder="Unité"
-                        value="${escapeHtml(ingredient.customUnit)}"
-                        oninput="updateUnit(${ingredient.id}, this.value)"
-                    >
-                `
-
-                :
-
-                `
-                    <select
-                        onchange="updateUnit(${ingredient.id}, this.value)"
-                    >
-                        ${unitOptions}
-                    </select>
-                `
-            }
-
-
-            <button
-                class="delete-button"
-                onclick="deleteIngredient(${ingredient.id})"
-                title="Supprimer"
-            >
-                🗑️
-            </button>
-
+                oninput="updateQuantity(${ingredient.id}, this.value)">
+            <button class="delete-button" onclick="deleteIngredient(${ingredient.id})"
+                title="Supprimer" aria-label="Supprimer">🗑️</button>
         `;
 
 
@@ -377,72 +271,6 @@ function updateQuantity(id, value) {
     if (ingredient) {
 
         ingredient.quantity = value;
-
-    }
-
-}
-
-
-function updateType(id, value) {
-
-    const ingredient =
-        ingredients.find(item => item.id === id);
-
-
-    if (!ingredient) return;
-
-
-    ingredient.type = value;
-
-
-    if (value === "Masse") {
-
-        ingredient.unit = "g";
-
-        ingredient.customUnit = "";
-
-    }
-
-    else if (value === "Volume") {
-
-        ingredient.unit = "ml";
-
-        ingredient.customUnit = "";
-
-    }
-
-    else {
-
-        ingredient.unit = "";
-
-        ingredient.customUnit = "";
-
-    }
-
-
-    renderIngredients();
-
-}
-
-
-function updateUnit(id, value) {
-
-    const ingredient =
-        ingredients.find(item => item.id === id);
-
-
-    if (!ingredient) return;
-
-
-    if (ingredient.type === "Personnaliser") {
-
-        ingredient.customUnit = value;
-
-    }
-
-    else {
-
-        ingredient.unit = value;
 
     }
 
@@ -504,31 +332,9 @@ function finishIngredients() {
         }
 
 
-        if (
-            ingredient.quantity === "" ||
-            Number(ingredient.quantity) < 0
-        ) {
-
-            alert(
-                `Indique une quantité pour "${ingredient.product}".`
-            );
-
+        if (!ingredient.quantity.trim()) {
+            alert(`Indique une quantité pour "${ingredient.product}".`);
             return;
-
-        }
-
-
-        if (
-            ingredient.type === "Personnaliser" &&
-            !ingredient.customUnit.trim()
-        ) {
-
-            alert(
-                `Indique une unité pour "${ingredient.product}".`
-            );
-
-            return;
-
         }
 
     }
@@ -607,19 +413,6 @@ function renderSteps() {
 
             <div class="step-tools">
 
-                <select
-                    onchange="insertIngredient(${step.id}, this.value)"
-                >
-
-                    <option value="">
-                        + Insérer un ingrédient
-                    </option>
-
-                    ${getIngredientOptions(step)}
-
-                </select>
-
-
                 <button
                     class="delete-button"
                     onclick="deleteStep(${step.id})"
@@ -641,45 +434,6 @@ function renderSteps() {
 
 
 // ============================================================
-// OPTIONS INGREDIENTS POUR LES ETAPES
-// ============================================================
-
-function getIngredientOptions(step) {
-
-    return ingredients
-        .map((ingredient) => {
-
-            const used =
-                step.ingredientsUsed.includes(ingredient.id);
-
-
-            const quantity =
-                ingredient.quantity;
-
-
-            const unit =
-                ingredient.type === "Personnaliser"
-                    ? ingredient.customUnit
-                    : ingredient.unit;
-
-
-            const label =
-                `${quantity} ${unit} de ${ingredient.product}`;
-
-
-            return `
-                <option value="${ingredient.id}">
-                    ${used ? "✅ " : ""}${escapeHtml(label)}
-                </option>
-            `;
-
-        })
-        .join("");
-
-}
-
-
-// ============================================================
 // MODIFICATION ETAPE
 // ============================================================
 
@@ -694,68 +448,6 @@ function updateStepText(id, value) {
         step.text = value;
 
     }
-
-}
-
-
-// ============================================================
-// INSERTION INGREDIENT DANS UNE ETAPE
-// ============================================================
-
-function insertIngredient(stepIdValue, ingredientIdValue) {
-
-    if (ingredientIdValue === "") {
-
-        return;
-
-    }
-
-
-    const step =
-        steps.find(item => item.id === stepIdValue);
-
-
-    const ingredient =
-        ingredients.find(
-            item => item.id === Number(ingredientIdValue)
-        );
-
-
-    if (!step || !ingredient) {
-
-        return;
-
-    }
-
-
-    const unit =
-        ingredient.type === "Personnaliser"
-            ? ingredient.customUnit
-            : ingredient.unit;
-
-
-    const text =
-        `${ingredient.quantity} ${unit} de ${ingredient.product}`;
-
-
-    if (step.text.trim() !== "") {
-
-        step.text += " ";
-
-    }
-
-
-    step.text += text;
-
-
-    if (!step.ingredientsUsed.includes(ingredient.id)) {
-
-        step.ingredientsUsed.push(ingredient.id);
-
-    }
-
-
-    renderSteps();
 
 }
 
@@ -816,16 +508,7 @@ function editRecipe(id) {
 
                 product: ingredient.product || "",
 
-                quantity:
-                    ingredient.quantity !== undefined
-                        ? String(ingredient.quantity)
-                        : "",
-
-                type: ingredient.type || "Masse",
-
-                unit: ingredient.unit || "g",
-
-                customUnit: ingredient.customUnit || "",
+                quantity: fullQuantity(ingredient),
 
                 used: false
 
@@ -976,13 +659,7 @@ async function finishRecipe() {
 
             product: ingredient.product,
 
-            quantity: ingredient.quantity,
-
-            type: ingredient.type,
-
-            unit: ingredient.unit,
-
-            customUnit: ingredient.customUnit
+            quantity: ingredient.quantity
 
         })),
 
@@ -991,6 +668,8 @@ async function finishRecipe() {
             text: step.text,
 
             ingredientsUsed: step.ingredientsUsed
+                .map(id => ingredients.findIndex(item => item.id === id))
+                .filter(index => index >= 0)
 
         })),
 
@@ -1375,26 +1054,7 @@ function startReadingRecipe(recipe) {
 
     const ingredientsHtml =
         recipe.ingredients
-            .map((ingredient) => {
-
-                const unit =
-                    ingredient.type === "Personnaliser"
-                        ? ingredient.customUnit
-                        : ingredient.unit;
-
-
-                return `
-                    <li>
-                        <strong>
-                            ${escapeHtml(ingredient.quantity)}
-                            ${escapeHtml(unit)}
-                        </strong>
-                        de
-                        ${escapeHtml(ingredient.product)}
-                    </li>
-                `;
-
-            })
+            .map((ingredient) => ingredientItem(ingredient, false))
             .join("");
 
 
@@ -1522,6 +1182,7 @@ function showRecipeStep() {
 
     reader.innerHTML = `
 
+        <div class="cooking-layout">
         <div class="reader-card step-reader">
 
             <div class="progress">
@@ -1590,6 +1251,18 @@ function showRecipeStep() {
                 }
 
             </div>
+
+        </div>
+
+
+        <aside class="side-ingredients">
+            <h2>Ingrédients</h2>
+            <ul>
+                ${recipe.ingredients.map(ingredient =>
+                    ingredientItem(ingredient, isInStep(ingredient, step.text))
+                ).join("")}
+            </ul>
+        </aside>
 
         </div>
 
@@ -1734,6 +1407,89 @@ function restartRecipe() {
 
     showRecipeStep();
 
+}
+
+
+// ============================================================
+// FORMAT DES INGREDIENTS
+// ============================================================
+
+// Ajoute l'unité des anciennes recettes à la quantité
+function fullQuantity(ingredient) {
+    const unit = ingredient.type === "Personnaliser"
+        ? ingredient.customUnit
+        : ingredient.unit;
+
+    return [ingredient.quantity, unit].filter(Boolean).join(" ");
+}
+
+// Vrai si le nom du produit est écrit dans l'étape (pluriel accepté)
+function isInStep(ingredient, text) {
+    const name = ingredient.product
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    if (!name) return false;
+
+    return new RegExp(
+        `(?<![\\p{L}])${name}[sx]?(?![\\p{L}])`,
+        "iu"
+    ).test(text);
+}
+
+function ingredientItem(ingredient, isCurrent) {
+    return `
+        <li class="${isCurrent ? "current" : ""}">
+            <span>${escapeHtml(ingredient.product)}</span>
+            <strong>${escapeHtml(fullQuantity(ingredient))}</strong>
+        </li>
+    `;
+}
+
+
+// ============================================================
+// TUTORIEL
+// ============================================================
+
+let tutorialIndex = 0;
+
+function openTutorial() {
+    tutorialIndex = 0;
+    showTutorialStep();
+    document.getElementById("tutorial").showModal();
+}
+
+function moveTutorial(direction) {
+    const total = document.querySelectorAll(".tuto-step").length;
+
+    // "J'ai compris" sur la dernière étape ferme le tutoriel
+    if (tutorialIndex + direction >= total) {
+        closeTutorial();
+        return;
+    }
+
+    tutorialIndex = Math.max(0, tutorialIndex + direction);
+    showTutorialStep();
+}
+
+function showTutorialStep() {
+    const slides = document.querySelectorAll(".tuto-step");
+
+    slides.forEach((slide, index) => {
+        slide.hidden = index !== tutorialIndex;
+    });
+
+    document.getElementById("tuto-count").textContent =
+        `Étape ${tutorialIndex + 1} sur ${slides.length}`;
+
+    document.getElementById("tuto-previous").disabled = tutorialIndex === 0;
+
+    document.getElementById("tuto-next").textContent =
+        tutorialIndex === slides.length - 1 ? "J’ai compris ✓" : "Suivant →";
+}
+
+function closeTutorial() {
+    document.getElementById("tutorial").close();
 }
 
 
