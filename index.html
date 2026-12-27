@@ -6,6 +6,7 @@
 
     <title>Mes Recettes</title>
 
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -257,6 +258,38 @@
         </section>
 
     </main>
+
+
+    <!-- TUTORIEL -->
+    <button class="help-button" onclick="openTutorial()"
+        title="Comment créer une recette" aria-label="Aide">?</button>
+
+    <dialog id="tutorial" aria-labelledby="tutorial-title">
+        <button class="tuto-close" onclick="closeTutorial()" aria-label="Fermer">✕</button>
+        <h2 id="tutorial-title">Comment créer une recette</h2>
+        <p id="tuto-count" aria-live="polite"></p>
+
+        <div class="tuto-step">
+            <h3>Donne un nom</h3>
+            <p>Clique sur <strong>Créer une recette</strong>, écris son nom et une description, puis clique sur <strong>Ajouter les ingrédients</strong>.</p>
+            <img src="tuto-1.png" alt="Formulaire avec le nom et la description de la recette">
+        </div>
+        <div class="tuto-step" hidden>
+            <h3>Ajoute les ingrédients</h3>
+            <p>Écris le produit et la quantité. <strong>+ Ajouter un ingrédient</strong> crée une nouvelle ligne pour un nouvel ingrédient. Clique ensuite sur <strong>Suite</strong>.</p>
+            <img src="tuto-2.png" alt="Ligne avec les cases Produit et Quantité">
+        </div>
+        <div class="tuto-step" hidden>
+            <h3>Écris les étapes</h3>
+            <p>Décris chaque étape en citant les ingrédients comme dans ta liste, pour les voir en jaune pendant la préparation. Clique sur <strong>Terminé</strong> pour enregistrer.</p>
+            <img src="tuto-3.png" alt="Zone de texte de l’étape 1 et bouton Ajouter une étape">
+        </div>
+
+        <div class="tuto-actions">
+            <button id="tuto-previous" class="secondary-button" onclick="moveTutorial(-1)">← Précédent</button>
+            <button id="tuto-next" class="primary-button" onclick="moveTutorial(1)">Suivant →</button>
+        </div>
+    </dialog>
 
 
     <!-- FIREBASE -->
